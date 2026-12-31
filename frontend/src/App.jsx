@@ -1,6 +1,16 @@
 import React, { useState } from "react";
 import axios from "axios";
 import "./App.css";
+import React, { useEffect, useState } from "react";
+// ...
+const [popup, setPopup] = useState({ open: false, title: "", text: "" });
+
+const showPopup = (title, text) => setPopup({ open: true, title, text });
+const closePopup = () => setPopup({ open: false, title: "", text: "" });
+
+useEffect(() => {
+    if (token) fetchStudents(token);
+}, []);
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -64,32 +74,51 @@ function App() {
 
     // Add a student
     const addStudent = async (e) => {
-        e.preventDefault();
+    e.preventDefault();
 
-        try {
-            await axios.post(
-                `${API}/students`,
-                { name, course },
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                }
-            );
+    const normalizedName = name.trim().toLowerCase();
+    const normalizedCourse = course.trim().toLowerCase();
 
-            setName("");
-            setCourse("");
-            setMessage("Student added successfully!");
+    const alreadyExists = students.some(
+        (s) =>
+            s.name?.trim().toLowerCase() === normalizedName &&
+            s.course?.trim().toLowerCase() === normalizedCourse
+    );
 
-            await fetchStudents();
+    if (alreadyExists) {
+        showPopup(
+            "Duplicate Record",
+            `Student "${name.trim()}" in "${course.trim()}" already exists.`
+        );
+        return;
+    }
 
-        } catch (error) {
-            setMessage(
-                error.response?.data?.message ||
-                "Unable to add student"
-            );
+    try {
+        await axios.post(
+            `${API}/students`,
+            { name: name.trim(), course: course.trim() },
+            { headers: { Authorization: `Bearer ${token}` } }
+        );
+
+        setName("");
+        setCourse("");
+        setMessage("Student added successfully!");
+        await fetchStudents();
+    } catch (error) {
+        const status = error.response?.status;
+        const backendMsg = error.response?.data?.message || "";
+
+        if (
+            status === 409 ||
+            backendMsg.toLowerCase().includes("already exist") ||
+            backendMsg.toLowerCase().includes("duplicate")
+        ) {
+            showPopup("Duplicate Record", backendMsg || "Student already exists.");
+        } else {
+            setMessage(backendMsg || "Unable to add student");
         }
-    };
+    }
+};
 
     // Delete a student
     const deleteStudent = async (id) => {
@@ -127,6 +156,22 @@ function App() {
             <h1>Secure Student Management</h1>
 
             <p className="message">{message}</p>
+            {popup.open && (
+    <div className="modal-backdrop" onClick={closePopup}>
+        <div
+            className="modal-card"
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+        >
+            <h3>{popup.title}</h3>
+            <p>{popup.text}</p>
+            <button type="button" onClick={closePopup}>
+                OK
+            </button>
+        </div>
+    </div>
+)}
 
             {!token ? (
 
