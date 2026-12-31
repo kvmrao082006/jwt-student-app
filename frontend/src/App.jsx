@@ -3,6 +3,8 @@ import axios from "axios";
 import "./App.css";
 
 const API = import.meta.env.VITE_API_URL;
+const LOGIN_PHOTO_URL =
+    "https://i.pinimg.com/564x/70/48/d8/7048d82f03cadb42672f3359fa4c63b6.jpg";
 
 function App() {
     const [username, setUsername] = useState("");
@@ -266,27 +268,36 @@ function App() {
             )}
 
             {!token ? (
-                <form onSubmit={handleLogin} className="login">
-                    <h2>User Login</h2>
+                <div className="login-layout">
+                    <div className="login-photo">
+                        <img
+                            src={LOGIN_PHOTO_URL}
+                            alt="Students studying together"
+                        />
+                    </div>
 
-                    <input
-                        type="text"
-                        placeholder="Username"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        required
-                    />
+                    <form onSubmit={handleLogin} className="login">
+                        <h2>User Login</h2>
 
-                    <input
-                        type="password"
-                        placeholder="Password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                    />
+                        <input
+                            type="text"
+                            placeholder="Username"
+                            value={username}
+                            onChange={(e) => setUsername(e.target.value)}
+                            required
+                        />
 
-                    <button type="submit">Login</button>
-                </form>
+                        <input
+                            type="password"
+                            placeholder="Password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            required
+                        />
+
+                        <button type="submit">Login</button>
+                    </form>
+                </div>
             ) : (
                 <div>
                     <h2>Student Dashboard</h2>
