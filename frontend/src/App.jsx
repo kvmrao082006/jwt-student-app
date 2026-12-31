@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import "./App.css";
 
-const API = import.meta.env.VITE_API_URL;
+const API = import.meta.env.VITE_API_URL || "";
 const LOGIN_PHOTO_URL =
     "https://i.pinimg.com/564x/70/48/d8/7048d82f03cadb42672f3359fa4c63b6.jpg";
 
@@ -30,14 +30,32 @@ function App() {
         setPopup({ open: false, title: "", text: "" });
     };
 
-    // Fetch existing students on reload if a token is already stored
+    const fetchStudents = async (jwtToken = token) => {
+        try {
+            const response = await axios.get(
+                `${API}/students`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${jwtToken}`
+                    }
+                }
+            );
+
+            setStudents(response.data.students || []);
+        } catch (error) {
+            setMessage(
+                error.response?.data?.message ||
+                "Unable to fetch students"
+            );
+        }
+    };
+
     useEffect(() => {
         if (token) {
             fetchStudents(token);
         }
     }, []);
 
-    // Login and receive JWT token
     const handleLogin = async (e) => {
         e.preventDefault();
 
@@ -61,28 +79,6 @@ function App() {
         }
     };
 
-    // Fetch students using JWT token
-    const fetchStudents = async (jwtToken = token) => {
-        try {
-            const response = await axios.get(
-                `${API}/students`,
-                {
-                    headers: {
-                        Authorization: `Bearer ${jwtToken}`
-                    }
-                }
-            );
-
-            setStudents(response.data.students || []);
-        } catch (error) {
-            setMessage(
-                error.response?.data?.message ||
-                "Unable to fetch students"
-            );
-        }
-    };
-
-    // Add a student (with duplicate check + backend 409 handling)
     const addStudent = async (e) => {
         e.preventDefault();
 
@@ -138,21 +134,18 @@ function App() {
         }
     };
 
-    // Start editing a student row
     const startEdit = (student) => {
         setEditingId(student.id);
         setEditName(student.name);
         setEditCourse(student.course);
     };
 
-    // Cancel editing
     const cancelEdit = () => {
         setEditingId(null);
         setEditName("");
         setEditCourse("");
     };
 
-    // Save edited student
     const saveEdit = async (id) => {
         const trimmedName = editName.trim();
         const trimmedCourse = editCourse.trim();
@@ -210,7 +203,6 @@ function App() {
         }
     };
 
-    // Delete a student
     const deleteStudent = async (id) => {
         try {
             await axios.delete(
@@ -235,7 +227,6 @@ function App() {
         }
     };
 
-    // Logout
     const logout = () => {
         localStorage.removeItem("token");
         setToken("");
@@ -268,45 +259,50 @@ function App() {
             )}
 
             {!token ? (
-    <div className="login-layout">
-        <form onSubmit={handleLogin} className="login">
-            <h2>User Login</h2>
+                <div className="login-layout">
+                    <form onSubmit={handleLogin} className="login">
+                        <h2>User Login</h2>
 
-            <input
-                type="text"
-                placeholder="Username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-            />
+                        <input
+                            type="text"
+                            placeholder="Username"
+                            value={username}
+                            onChange={(e) => setUsername(e.target.value)}
+                            required
+                        />
 
-            <input
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-            />
+                        <input
+                            type="password"
+                            placeholder="Password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            required
+                        />
 
-            <button type="submit">Login</button>
-        </form>
+                        <button type="submit">Login</button>
+                    </form>
 
-        <div className="login-photo">
-            <img
-                src={loginPhoto}
-                alt="Students studying together"
-            />
-        </div>
-    </div>
-) : (
+                    <div className="login-photo">
+                        <img
+                            src={LOGIN_PHOTO_URL}
+                            alt="Students studying together"
+                            onError={(e) => {
+                                e.currentTarget.style.display = "none";
+                            }}
+                        />
+                    </div>
+                </div>
+            ) : (
                 <div>
                     <h2>Student Dashboard</h2>
 
                     <p>JWT Authentication Successful!</p>
 
-                    <button onClick={logout}>Logout</button>
+                    <button type="button" onClick={logout}>
+                        Logout
+                    </button>
 
-                    <button onClick={() => fetchStudents()}>
+                    <button type="button" onClick={() => fetchStudents()}>
                         Get Students
                     </button>
 
