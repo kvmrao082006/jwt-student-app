@@ -268,37 +268,37 @@ function App() {
             )}
 
             {!token ? (
-                <div className="login-layout">
-                    <div className="login-photo">
-                        <img
-                            src={LOGIN_PHOTO_URL}
-                            alt="Students studying together"
-                        />
-                    </div>
+    <div className="login-layout">
+        <form onSubmit={handleLogin} className="login">
+            <h2>User Login</h2>
 
-                    <form onSubmit={handleLogin} className="login">
-                        <h2>User Login</h2>
+            <input
+                type="text"
+                placeholder="Username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+            />
 
-                        <input
-                            type="text"
-                            placeholder="Username"
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
-                            required
-                        />
+            <input
+                type="password"
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+            />
 
-                        <input
-                            type="password"
-                            placeholder="Password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                        />
+            <button type="submit">Login</button>
+        </form>
 
-                        <button type="submit">Login</button>
-                    </form>
-                </div>
-            ) : (
+        <div className="login-photo">
+            <img
+                src={loginPhoto}
+                alt="Students studying together"
+            />
+        </div>
+    </div>
+) : (
                 <div>
                     <h2>Student Dashboard</h2>
 

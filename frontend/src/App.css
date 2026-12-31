@@ -23,15 +23,28 @@ h1, h2, h3 {
     margin: 20px 0;
 }
 
+.login-layout .login {
+    flex: 1;
+    max-width: 400px;
+    margin: 0;
+}
+
 .login-photo {
     flex: 1;
-    max-width: 420px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 8px;
 }
 
 .login-photo img {
-    width: 100%;
-    height: 280px;
-    object-fit: cover;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    max-height: 360px;
+    object-fit: contain;
     border-radius: 8px;
     display: block;
 }
@@ -42,11 +55,6 @@ h1, h2, h3 {
     gap: 12px;
     max-width: 400px;
     margin: 20px 0;
-}
-
-.login-layout .login {
-    flex: 1;
-    margin: 0;
 }
 
 input {
@@ -138,7 +146,7 @@ th {
         align-items: stretch;
     }
 
-    .login-photo {
+    .login-layout .login {
         max-width: 100%;
     }
 }
