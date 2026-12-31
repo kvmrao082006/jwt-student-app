@@ -16,6 +16,10 @@ function App() {
     const [message, setMessage] = useState("");
     const [popup, setPopup] = useState({ open: false, title: "", text: "" });
 
+    const [editingId, setEditingId] = useState(null);
+    const [editName, setEditName] = useState("");
+    const [editCourse, setEditCourse] = useState("");
+
     const showPopup = (title, text) => {
         setPopup({ open: true, title, text });
     };
@@ -132,6 +136,78 @@ function App() {
         }
     };
 
+    // Start editing a student row
+    const startEdit = (student) => {
+        setEditingId(student.id);
+        setEditName(student.name);
+        setEditCourse(student.course);
+    };
+
+    // Cancel editing
+    const cancelEdit = () => {
+        setEditingId(null);
+        setEditName("");
+        setEditCourse("");
+    };
+
+    // Save edited student
+    const saveEdit = async (id) => {
+        const trimmedName = editName.trim();
+        const trimmedCourse = editCourse.trim();
+
+        if (!trimmedName || !trimmedCourse) {
+            setMessage("Name and course are required");
+            return;
+        }
+
+        const duplicate = students.some(
+            (s) =>
+                s.id !== id &&
+                s.name?.trim().toLowerCase() === trimmedName.toLowerCase() &&
+                s.course?.trim().toLowerCase() === trimmedCourse.toLowerCase()
+        );
+
+        if (duplicate) {
+            showPopup(
+                "Duplicate Record",
+                `Student "${trimmedName}" in "${trimmedCourse}" already exists.`
+            );
+            return;
+        }
+
+        try {
+            await axios.put(
+                `${API}/students/${id}`,
+                { name: trimmedName, course: trimmedCourse },
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            cancelEdit();
+            setMessage("Student updated successfully!");
+            await fetchStudents();
+        } catch (error) {
+            const status = error.response?.status;
+            const backendMsg = error.response?.data?.message || "";
+
+            if (
+                status === 409 ||
+                backendMsg.toLowerCase().includes("already exist") ||
+                backendMsg.toLowerCase().includes("duplicate")
+            ) {
+                showPopup(
+                    "Duplicate Record",
+                    backendMsg || "Student already exists."
+                );
+            } else {
+                setMessage(backendMsg || "Unable to update student");
+            }
+        }
+    };
+
     // Delete a student
     const deleteStudent = async (id) => {
         try {
@@ -143,6 +219,10 @@ function App() {
                     }
                 }
             );
+
+            if (editingId === id) {
+                cancelEdit();
+            }
 
             await fetchStudents();
             setMessage("Student deleted successfully!");
@@ -158,6 +238,7 @@ function App() {
         localStorage.removeItem("token");
         setToken("");
         setStudents([]);
+        cancelEdit();
         setMessage("Logged out successfully");
     };
 
@@ -254,16 +335,60 @@ function App() {
                             {students.map((student) => (
                                 <tr key={student.id}>
                                     <td>{student.id}</td>
-                                    <td>{student.name}</td>
-                                    <td>{student.course}</td>
                                     <td>
-                                        <button
-                                            onClick={() =>
-                                                deleteStudent(student.id)
-                                            }
-                                        >
-                                            Delete
-                                        </button>
+                                        {editingId === student.id ? (
+                                            <input
+                                                value={editName}
+                                                onChange={(e) => setEditName(e.target.value)}
+                                                required
+                                            />
+                                        ) : (
+                                            student.name
+                                        )}
+                                    </td>
+                                    <td>
+                                        {editingId === student.id ? (
+                                            <input
+                                                value={editCourse}
+                                                onChange={(e) => setEditCourse(e.target.value)}
+                                                required
+                                            />
+                                        ) : (
+                                            student.course
+                                        )}
+                                    </td>
+                                    <td>
+                                        {editingId === student.id ? (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => saveEdit(student.id)}
+                                                >
+                                                    Save
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={cancelEdit}
+                                                >
+                                                    Cancel
+                                                </button>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => startEdit(student)}
+                                                >
+                                                    Edit
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => deleteStudent(student.id)}
+                                                >
+                                                    Delete
+                                                </button>
+                                            </>
+                                        )}
                                     </td>
                                 </tr>
                             ))}
