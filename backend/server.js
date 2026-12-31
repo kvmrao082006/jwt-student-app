@@ -135,7 +135,7 @@ app.post("/api/students", verifyToken, (req, res) => {
     }
 
     const newStudent = {
-        id: Date.now(),
+        id: students.length+1,
         name: name.trim(),
         course: course.trim()
     };
